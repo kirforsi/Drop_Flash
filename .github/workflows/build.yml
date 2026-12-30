@@ -2,7 +2,7 @@ name: Build DropGram APK
 
 on:
   push:
-    branches: [main, master, fg_main]
+    branches: [main, master, fg_main, dropgram]
   workflow_dispatch:
 
 permissions:
