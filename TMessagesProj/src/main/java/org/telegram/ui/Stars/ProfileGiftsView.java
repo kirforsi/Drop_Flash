@@ -410,7 +410,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
 
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        // Flashgram: pinned NFT bubbles are a core feature. Draw them whenever
+        // DropGram: pinned NFT bubbles are a core feature. Draw them whenever
         // there are gifts; the old collapseProgress<=0 / expandProgress>=1 gates
         // silently suppressed them in the normal (non-collapsing) profile state.
         if (gifts.isEmpty() || getWidth() == 0 || getHeight() == 0) {
@@ -441,7 +441,7 @@ public class ProfileGiftsView extends View implements NotificationCenter.Notific
         final float realCY = realY + realH / 2.0f;
 
         float expandScale = expandY / Math.max(1f, maxExpandY);
-        // Flashgram: bubbles must be visible in the normal (collapsed) profile state.
+        // DropGram: bubbles must be visible in the normal (collapsed) profile state.
         // expandY already sits below the action bar in the default layout; subtracting
         // the action bar height made closedAlpha == 0 and hid every bubble.
         float closedAlpha = 1f;

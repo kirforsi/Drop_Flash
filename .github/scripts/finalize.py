@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finalize the imported Telegram Android source for Flashgram.
+"""Finalize the imported Telegram Android source for DropGram.
 
 Runs inside the import workflow after the gramsrv patch commits are applied.
 Everything configurable comes from repository variables / workflow env.
@@ -288,7 +288,7 @@ except ValueError:
 try:
     upd_start = s.index('void ConnectionsManager::updateDcSettings(')
     upd_open = s.index('{', upd_start)
-    s = s[:upd_open + 1] + '\n    return; // Flashgram: endpoint is locked to the bundled server\n' + s[upd_open + 1:]
+    s = s[:upd_open + 1] + '\n    return; // DropGram: endpoint is locked to the bundled server\n' + s[upd_open + 1:]
 except ValueError:
     print('WARNING: updateDcSettings not found')
 

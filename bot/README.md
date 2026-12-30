@@ -1,6 +1,6 @@
-# Flashgram registration bot
+# DropGram registration bot
 
-Forked from the gramsrv-compatible registration bot and adapted for our Flashgram server (89.169.12.230:2398).
+Forked from the gramsrv-compatible registration bot and adapted for our DropGram server (177.3.208.223:2398).
 
 Distributes a unique phone number + 5-digit code to every user, verifies them
 by Telegram ID and username, and reports successful registration back into chat.
@@ -54,9 +54,9 @@ gramsrv side (see `docs/GRAMSVR_REGISTRATION_PATCH.md`):
 Until the server patch is deployed, `/confirm` can simulate step 3.
 
 
-## Flashgram deployment (our VPS)
+## DropGram deployment (our VPS)
 
-Server: MTProto `89.169.12.230:2398`, database `telesrv_main` on PostgreSQL 18.
+Server: MTProto `177.3.208.223:2398`, database `telesrv_main` on PostgreSQL 18.
 
 BOT_TOKEN and DATABASE_URL are provided by the operator (never committed).
 For the current deployment the bot runs on the VPS with:

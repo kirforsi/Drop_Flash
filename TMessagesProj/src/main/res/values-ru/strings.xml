@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Flashgram</string>
-    <string name="AppNameBeta">Flashgram Beta</string>
+    <string name="AppName">DropGram</string>
+    <string name="AppNameBeta">DropGram Beta</string>
     <string name="LanguageName">Русский</string>
     <string name="English">Английский</string>
     <string name="LanguageNameInEnglish">Russian</string>
@@ -278,5 +278,5 @@
     <string name="Next">Далее</string>
     <string name="Back">Назад</string>
     <string name="OK">ОК</string>
-    <string name="FlashgramSnow">Снег в чатах</string>
+    <string name="DropGramSnow">Снег в чатах</string>
 </resources>

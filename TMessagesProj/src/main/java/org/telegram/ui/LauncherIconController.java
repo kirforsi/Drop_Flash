@@ -52,7 +52,7 @@ public class LauncherIconController {
         public ComponentName getComponentName(Context ctx) {
             if (componentName == null) {
                 // Activity aliases are declared with the org.telegram.messenger prefix in
-                // AndroidManifest.xml even though applicationId is org.flashgram.messenger.
+                // AndroidManifest.xml even though applicationId is org.dropgram.messenger.
                 componentName = new ComponentName(ctx.getPackageName(), "org.telegram.messenger." + key);
             }
             return componentName;

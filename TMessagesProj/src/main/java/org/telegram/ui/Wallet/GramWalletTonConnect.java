@@ -499,8 +499,8 @@ public class GramWalletTonConnect {
                 throw new IllegalArgumentException("Requested network does not match the wallet network");
             }
             if ("ton_proof".equals(item.getString("name"))) {
-                if (domain.replaceFirst("\\.$", "").equals("flashgram.net")) {
-                    throw new IllegalArgumentException("The flashgram.net proof domain is reserved for wallet import");
+                if (domain.replaceFirst("\\.$", "").equals("dropgram.net")) {
+                    throw new IllegalArgumentException("The dropgram.net proof domain is reserved for wallet import");
                 }
                 item.getString("payload");
             }

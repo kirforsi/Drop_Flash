@@ -1,4 +1,4 @@
-name: Build Flashgram APK
+name: Build DropGram APK
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: flashgram-build
+  group: dropgram-build
   cancel-in-progress: true
 
 jobs:
@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+
       - name: Free runner disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL 2>/dev/null || true
@@ -30,16 +31,16 @@ jobs:
           fetch-depth: 1
 
       - name: Cache Gradle and native objects
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
             TMessagesProj/.cxx
             TMessagesProj_App/.cxx
-          key: ${{ runner.os }}-flashgram-apk-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties', '.gitmodules') }}
+          key: ${{ runner.os }}-dropgram-apk-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties', '.gitmodules') }}
           restore-keys: |
-            ${{ runner.os }}-flashgram-apk-
+            ${{ runner.os }}-dropgram-apk-
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -78,6 +79,7 @@ jobs:
             --out "$APK.signed" "$APK"
           mv "$APK.signed" "$APK"
           "$SIGNA" verify --verbose "$APK"
+
       - name: Verify APK (size, ABI, signing)
         run: |
           APK=$(find TMessagesProj_App/build/outputs/apk/arm64/release -name '*.apk' -type f | head -1)
@@ -94,7 +96,18 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Flashgram-arm64
+          name: DropGram-arm64
           path: TMessagesProj_App/build/outputs/apk/arm64/release/**/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Save cache Gradle and native objects (always)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            TMessagesProj/.cxx
+            TMessagesProj_App/.cxx
+          key: ${{ runner.os }}-dropgram-apk-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties', '.gitmodules') }}-${{ github.run_id }}

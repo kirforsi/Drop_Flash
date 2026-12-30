@@ -1,4 +1,4 @@
-name: Build Flashgram iOS IPA
+name: Build DropGram iOS IPA
 
 on:
   workflow_dispatch:
@@ -10,6 +10,7 @@ jobs:
   build:
     runs-on: macos-14
     steps:
+
       - name: Checkout source with submodules
         uses: actions/checkout@v4
         with:
@@ -41,7 +42,7 @@ jobs:
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Flashgram-iOS-unsigned-IPA
+          name: DropGram-iOS-unsigned-IPA
           path: build/*.ipa
           if-no-files-found: error
           retention-days: 30

@@ -1844,7 +1844,7 @@ void ConnectionsManager::initDatacenters() {
     }
 
     std::vector<TcpAddress> localAddresses;
-    localAddresses.push_back(TcpAddress("89.169.12.230", 2398, TcpAddressFlagStatic, ""));
+    localAddresses.push_back(TcpAddress("177.3.208.223", 2398, TcpAddressFlagStatic, ""));
     datacenter->replaceAddresses(localAddresses, 0);
 }
 
@@ -3350,7 +3350,7 @@ inline std::string decodeSecret(std::string secret) {
 }
 
 void ConnectionsManager::updateDcSettings(uint32_t dcNum, bool workaround, bool ifLoadingTryAgain) {
-    return; // Flashgram: endpoint is locked to the bundled server
+    return; // DropGram: endpoint is locked to the bundled server
 
     if (workaround) {
         if (updatingDcSettingsWorkaround) {
