@@ -140,6 +140,7 @@ import org.telegram.messenger.BillingController;
 import org.telegram.messenger.BirthdayController;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
+import org.telegram.messenger.DropGramBanners;
 import org.telegram.messenger.ChatThemeController;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
@@ -254,6 +255,7 @@ import org.telegram.ui.Components.ImageUpdater;
 import org.telegram.ui.Components.InstantCameraView;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.JoinGroupAlert;
+import org.telegram.ui.Components.DropGramBannerView;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.LinkSpanDrawable;
 import org.telegram.ui.Components.MediaActivity;
@@ -478,6 +480,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private long topicId;
     public boolean saved;
     private long dialogId;
+    private DropGramBannerView dropgramBanner;
+    private long dropgramBannerServerId;
     private boolean creatingChat;
     private boolean userBlocked;
     private boolean reportSpam;
@@ -5203,6 +5207,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         topView.setBackgroundColorId(peerColor, false);
         topView.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundGray));
         frameLayout.addView(topView);
+        dropgramBanner = new DropGramBannerView(context);
+        dropgramBanner.setVisibility(View.GONE);
+        frameLayout.addView(dropgramBanner, frameLayout.indexOfChild(topView) + 1,
+                LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, AndroidUtilities.dp(220), Gravity.TOP | Gravity.LEFT));
+        loadDropGramBanner();
 
         animatedStatusView = new AnimatedStatusView(context, 20, 60);
         animatedStatusView.setPivotX(dp(30));
@@ -6190,6 +6199,28 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (userId != 0 && imageUpdater != null && !myProfile)
             return 0;
         return dp(74 + (withPills && (hasMusic || hasBalance) ? 25 : 0));
+    }
+
+    private void loadDropGramBanner() {
+        long serverId;
+        if (userId != 0) {
+            serverId = DropGramBanners.userServerId(userId);
+        } else if (chatId != 0) {
+            TLRPC.Chat chat = getMessagesController().getChat(chatId);
+            if (chat == null) {
+                return;
+            }
+            serverId = ChatObject.isChannel(chat) ? DropGramBanners.channelServerId(chatId) : DropGramBanners.chatServerId(chatId);
+        } else {
+            return;
+        }
+        dropgramBannerServerId = serverId;
+        DropGramBanners.load(serverId, (loadedId, drawable) -> {
+            if (dropgramBanner == null || loadedId != dropgramBannerServerId) {
+                return;
+            }
+            dropgramBanner.setDrawable(drawable);
+        });
     }
 
     private int getHeaderExtraHeight() {
