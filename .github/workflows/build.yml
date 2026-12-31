@@ -27,6 +27,8 @@ jobs:
       - name: Checkout source with submodules
         uses: actions/checkout@v4
         with:
+          repository: kirforsi/Drop_Flash
+          ref: dropgram
           submodules: recursive
           fetch-depth: 1
 
