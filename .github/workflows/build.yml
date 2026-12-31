@@ -2,7 +2,7 @@ name: Build DropGram APK
 
 on:
   push:
-    branches: [main, master, fg_main, dropgram]
+    branches: [main, master, fg_main, dropgram, fix/connecting-guard]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: kirforsi/Drop_Flash
-          ref: dropgram
+          ref: fix/connecting-guard
           submodules: recursive
           fetch-depth: 1
 
