@@ -3605,6 +3605,10 @@ inline bool checkPhoneByPrefixesRules(std::string phone, std::string rules) {
 
 void ConnectionsManager::applyDnsConfig(NativeByteBuffer *buffer, std::string phone, int32_t date) {
     scheduleTask([&, buffer, phone, date] {
+        // DropGram: endpoint is locked; ignore Telegram's DNS/Firebase backup addresses
+        buffer->reuse();
+        return;
+
         int32_t realDate = date;
         if (LOGS_ENABLED) DEBUG_D("trying to decrypt config %d", requestingSecondAddress);
         TL_help_configSimple *config = Datacenter::decodeSimpleConfig(buffer);

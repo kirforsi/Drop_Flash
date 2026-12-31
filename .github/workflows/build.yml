@@ -95,6 +95,13 @@ jobs:
           echo "--- apksigner verify ---"
           "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0/apksigner" verify --verbose "$APK"
 
+      - name: Verify native lib has DropGram endpoint and key
+        run: |
+          APK=$(find TMessagesProj_App/build/outputs/apk/arm64/release -name '*.apk' -type f | head -1)
+          unzip -p "$APK" 'lib/arm64-v8a/libtmessages*.so' > "$RUNNER_TEMP/tgnet.so"
+          grep -qaF '177.3.208.223' "$RUNNER_TEMP/tgnet.so"
+          grep -qaF 'MIIBCgKCAQEAwRBimRGO' "$RUNNER_TEMP/tgnet.so"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
