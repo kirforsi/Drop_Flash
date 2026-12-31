@@ -141,6 +141,7 @@ import org.telegram.messenger.BirthdayController;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DropGramBanners;
+import android.graphics.drawable.AnimatedImageDrawable;
 import org.telegram.messenger.ChatThemeController;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
@@ -255,7 +256,6 @@ import org.telegram.ui.Components.ImageUpdater;
 import org.telegram.ui.Components.InstantCameraView;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.JoinGroupAlert;
-import org.telegram.ui.Components.DropGramBannerView;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.LinkSpanDrawable;
 import org.telegram.ui.Components.MediaActivity;
@@ -480,7 +480,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private long topicId;
     public boolean saved;
     private long dialogId;
-    private DropGramBannerView dropgramBanner;
     private long dropgramBannerServerId;
     private boolean creatingChat;
     private boolean userBlocked;
@@ -1303,6 +1302,46 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         private int emojiColor;
         private int btnColor;
 
+        private Drawable banner;
+
+        public void setBanner(Drawable drawable) {
+            banner = drawable;
+            if (banner != null) {
+                banner.setCallback(this);
+                if (Build.VERSION.SDK_INT >= 28 && banner instanceof AnimatedImageDrawable) {
+                    ((AnimatedImageDrawable) banner).start();
+                }
+            }
+            invalidate();
+        }
+
+        @Override
+        protected boolean verifyDrawable(Drawable who) {
+            return who == banner || super.verifyDrawable(who);
+        }
+
+        // aspect-fill over the header background, so it shrinks and fades with the header on scroll
+        private void drawBanner(Canvas canvas, int bottom) {
+            if (banner == null || banner.getIntrinsicWidth() <= 0 || banner.getIntrinsicHeight() <= 0) {
+                return;
+            }
+            final int alpha = (int) (0xFF * Utilities.clamp(calculateHeaderExtraDiff() * 2f - .5f, 1f, 0f));
+            if (alpha <= 0) {
+                return;
+            }
+            final int width = getMeasuredWidth();
+            final float scale = Math.max(width / (float) banner.getIntrinsicWidth(), bottom / (float) banner.getIntrinsicHeight());
+            final int w = Math.round(banner.getIntrinsicWidth() * scale);
+            final int h = Math.round(banner.getIntrinsicHeight() * scale);
+            final int left = (width - w) / 2, top = (bottom - h) / 2;
+            canvas.save();
+            canvas.clipRect(0, 0, width, bottom);
+            banner.setBounds(left, top, left + w, top + h);
+            banner.setAlpha(alpha);
+            banner.draw(canvas);
+            canvas.restore();
+        }
+
         private final AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable emoji = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(this, false, dp(20), AnimatedEmojiDrawable.CACHE_TYPE_ALERT_PREVIEW_STATIC);
 
         @Override
@@ -1400,6 +1439,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (progressToGradient > 0) {
                     backgroundPaint.setAlpha((int) (0xFF * progressToGradient));
                     canvas.drawRect(0, 0, getMeasuredWidth(), y1, backgroundPaint);
+                }
+                if (!capturing) {
+                    drawBanner(canvas, y1);
                 }
                 if (hasEmoji && !capturing) {
                     final float loadedScale = emojiLoadedT.set(isEmojiLoaded());
@@ -5207,10 +5249,6 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         topView.setBackgroundColorId(peerColor, false);
         topView.setBackgroundColor(getThemedColor(Theme.key_windowBackgroundGray));
         frameLayout.addView(topView);
-        dropgramBanner = new DropGramBannerView(context);
-        dropgramBanner.setVisibility(View.GONE);
-        frameLayout.addView(dropgramBanner, frameLayout.indexOfChild(topView) + 1,
-                LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, AndroidUtilities.dp(220), Gravity.TOP | Gravity.LEFT));
         loadDropGramBanner();
 
         animatedStatusView = new AnimatedStatusView(context, 20, 60);
@@ -6216,10 +6254,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         }
         dropgramBannerServerId = serverId;
         DropGramBanners.load(serverId, (loadedId, drawable) -> {
-            if (dropgramBanner == null || loadedId != dropgramBannerServerId) {
+            if (topView == null || loadedId != dropgramBannerServerId) {
                 return;
             }
-            dropgramBanner.setDrawable(drawable);
+            topView.setBanner(drawable);
         });
     }
 
